@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint src --ext .js,.jsx"
+    "lint": "eslint src --ext .js,.jsx",
+    "test:security": "node --test src/utils/lienReinitialisation.test.js src/utils/sessionAuth.test.js"
   },
   "dependencies": {
     "@sentry/react": "^9.47.1",

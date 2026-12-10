@@ -1,5 +1,6 @@
 import axios from "axios";
 import { traduire } from "./contexte/LangueContext";
+import { sessionExpireeConfirmee } from "./utils/sessionAuth";
 
 // En production, l'API passe par Nginx sur le même domaine ; en local Vite vise Django.
 const baseURL = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "" : "http://127.0.0.1:8000"))
@@ -126,8 +127,10 @@ api.interceptors.response.use(
       await renouvellementEnCours;
       return api(requete);
     } catch (erreurRefresh) {
-      terminerSession();
       terminerCleIdempotence(requete, false);
+      // Une coupure ou une panne serveur ne prouve pas que la session a expiré.
+      // Garder l'identité locale permet de saisir les ventes hors connexion.
+      if (sessionExpireeConfirmee(erreurRefresh)) terminerSession();
       return Promise.reject(erreurRefresh);
     }
   },

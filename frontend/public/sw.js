@@ -1,8 +1,16 @@
-const CACHE_ACTUEL = "gestion-commerce-shell-v3";
-const FICHIERS_HORS_LIGNE = ["/", "/offline.html", "/app-icon-192.png?v=2", "/app-icon-512.png?v=2", "/macdios-wordmark.png?v=2"];
+const CACHE_ACTUEL = "gestion-commerce-shell-v4";
+const FICHIERS_HORS_LIGNE = ["/", "/offline.html", "/manifest.webmanifest", "/app-icon-192.png?v=2", "/app-icon-512.png?v=2", "/macdios-wordmark.png?v=2"];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_ACTUEL).then((cache) => cache.addAll(FICHIERS_HORS_LIGNE)));
+  event.waitUntil(caches.open(CACHE_ACTUEL).then(async (cache) => {
+    await cache.addAll(FICHIERS_HORS_LIGNE);
+    try {
+      const reponse = await fetch("/precache-manifest.json", { cache: "no-store" });
+      if (reponse.ok) await cache.addAll(await reponse.json());
+    } catch {
+      // En développement, le manifeste de préchargement de production n'est pas généré.
+    }
+  }));
   self.skipWaiting();
 });
 

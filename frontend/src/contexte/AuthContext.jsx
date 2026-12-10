@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { api, initialiserCSRF, viderRequetesIdempotentesEnAttente } from "../api";
+import { sessionExpireeConfirmee } from "../utils/sessionAuth";
 
 const AuthContext = createContext(null);
 
@@ -29,7 +30,7 @@ export function AuthProvider({ children }) {
         if (actif) {
           // Une session déjà ouverte peut rester en lecture et saisir des ventes
           // en attente si le navigateur n'a plus accès au réseau.
-          if (!erreur?.response) {
+          if (!sessionExpireeConfirmee(erreur)) {
             const sessionLocale = lireCommercantEnregistre();
             setCommercant(sessionLocale);
             setConnecte(Boolean(sessionLocale));

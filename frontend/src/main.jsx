@@ -3,7 +3,11 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import { branding } from "./config/branding";
 import { initialiserSentry } from "./sentry";
+import { capturerEtNettoyerLienReinitialisation } from "./utils/lienReinitialisation";
 import "./index.css";
+
+// Retire les secrets de l'URL avant Sentry, le rendu React et les appels réseau.
+capturerEtNettoyerLienReinitialisation();
 
 document.title = `${branding.appName} — Gestion de commerce`;
 initialiserSentry();

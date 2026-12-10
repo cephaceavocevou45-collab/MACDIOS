@@ -27,6 +27,22 @@ const manifesteApplication = {
   },
 };
 
+// PrÃ©charge le code compilÃ© avec le service worker afin que le premier lancement
+// complet fonctionne aussi hors connexion.
+const precacheApplication = {
+  name: "macdios-precache-hors-ligne",
+  generateBundle(_options, bundle) {
+    const fichiers = Object.keys(bundle)
+      .filter((nom) => nom.startsWith("assets/"))
+      .map((nom) => `/${nom}`);
+    this.emitFile({
+      type: "asset",
+      fileName: "precache-manifest.json",
+      source: JSON.stringify(fichiers),
+    });
+  },
+};
+
 // Ce manifeste permet à la CI de vérifier le SHA réellement servi par Railway.
 const versionDeploiement = {
   name: "macdios-version-deploiement",
@@ -42,4 +58,4 @@ const versionDeploiement = {
   },
 };
 
-export default defineConfig({ plugins: [react(), versionDeploiement, manifesteApplication] });
+export default defineConfig({ plugins: [react(), precacheApplication, versionDeploiement, manifesteApplication] });
