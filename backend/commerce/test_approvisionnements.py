@@ -118,3 +118,34 @@ class ApprovisionnementsAPITests(TestCase):
         self.assertEqual(reponse.status_code, 200, reponse.data)
         self.assertIsNone(reponse.data["benefice_brut_jour"])
         self.assertEqual(reponse.data["ventes_sans_cout_jour"], 1)
+        self.assertEqual(reponse.data["indicateurs_jour"]["nombre_ventes"], 2)
+        self.assertEqual(reponse.data["indicateurs_jour"]["quantite_vendue"], 2)
+        self.assertEqual(str(reponse.data["indicateurs_jour"]["panier_moyen"]), "1500.00")
+        self.assertIsNone(reponse.data["indicateurs_jour"]["taux_marge_brute"])
+
+    def test_dashboard_calcule_automatiquement_volume_panier_et_taux_de_marge(self):
+        Vente.objects.create(
+            commercant=self.commercant,
+            produit=self.produit,
+            quantite=2,
+            prix_unitaire="1500.00",
+            prix_achat_unitaire="900.00",
+            total="3000.00",
+        )
+        Vente.objects.create(
+            commercant=self.commercant,
+            produit=self.produit,
+            quantite=1,
+            prix_unitaire="1500.00",
+            prix_achat_unitaire="900.00",
+            total="1500.00",
+        )
+
+        reponse = self.api.get("/api/dashboard/")
+
+        self.assertEqual(reponse.status_code, 200, reponse.data)
+        for cle in ("indicateurs_jour", "indicateurs_semaine", "indicateurs_mois"):
+            self.assertEqual(reponse.data[cle]["nombre_ventes"], 2)
+            self.assertEqual(reponse.data[cle]["quantite_vendue"], 3)
+            self.assertEqual(str(reponse.data[cle]["panier_moyen"]), "2250.00")
+            self.assertEqual(str(reponse.data[cle]["taux_marge_brute"]), "40.00")

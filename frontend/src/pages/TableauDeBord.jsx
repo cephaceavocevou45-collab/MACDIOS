@@ -25,6 +25,12 @@ const periodeBenefice = {
   benefice_brut_mois: { revenus: "ventes_mois", sansCout: "ventes_sans_cout_mois" },
 };
 
+const lignesActivite = [
+  { titre: "Jour", indicateurs: "indicateurs_jour", ventesSansCout: "ventes_sans_cout_jour" },
+  { titre: "Semaine", indicateurs: "indicateurs_semaine", ventesSansCout: "ventes_sans_cout_semaine" },
+  { titre: "Mois", indicateurs: "indicateurs_mois", ventesSansCout: "ventes_sans_cout_mois" },
+];
+
 function GraphiqueVentes({ ventes, jours }) {
   const totaux = Array(7).fill(0);
   ventes.forEach((vente) => {
@@ -70,6 +76,28 @@ export default function TableauDeBord() {
           : "À calculer";
         return <Card className="stat-card" key={stat.cle}><div className="stat-top"><span><TexteLocalise phrase={stat.titre}/></span><span className="stat-icon" style={{backgroundColor:stat.couleur,color:stat.encre}}><Icon name={stat.icon}/></span></div><p className="stat-value">{donnees[stat.cle] == null ? <small><TexteLocalise phrase={absenceVente ? "Aucune vente" : valeurManquante}/></small> : formaterFCFA(donnees[stat.cle])}</p></Card>;
       })}</section>
+      <Card className="mt-5">
+        <div className="section-card-heading"><div><h2><TexteLocalise phrase="Statistiques calculées"/></h2><p><TexteLocalise phrase="Indicateurs calculés automatiquement à partir des ventes enregistrées."/></p></div></div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[620px] text-left text-sm">
+            <thead><tr className="border-b border-emerald-100 text-ink-muted"><th className="px-3 py-2 font-medium"><TexteLocalise phrase="Période"/></th><th className="px-3 py-2 font-medium"><TexteLocalise phrase="Ventes"/></th><th className="px-3 py-2 font-medium"><TexteLocalise phrase="Articles vendus"/></th><th className="px-3 py-2 font-medium"><TexteLocalise phrase="Panier moyen"/></th><th className="px-3 py-2 font-medium"><TexteLocalise phrase="Taux de marge brute"/></th></tr></thead>
+            <tbody>{lignesActivite.map((ligne) => {
+              const indicateurs = donnees[ligne.indicateurs] || {};
+              const nombreVentes = Number(indicateurs.nombre_ventes || 0);
+              const marge = indicateurs.taux_marge_brute == null
+                ? (donnees[ligne.ventesSansCout] ? traduire("Coût incomplet", langue) : "—")
+                : `${new Intl.NumberFormat(localePourLangue(langue), { maximumFractionDigits: 1 }).format(Number(indicateurs.taux_marge_brute))} %`;
+              return <tr className="border-b border-emerald-50 last:border-0" key={ligne.indicateurs}>
+                <th className="px-3 py-3 font-semibold"><TexteLocalise phrase={ligne.titre}/></th>
+                <td className="px-3 py-3">{nombreVentes.toLocaleString(localePourLangue(langue))}</td>
+                <td className="px-3 py-3">{Number(indicateurs.quantite_vendue || 0).toLocaleString(localePourLangue(langue))}</td>
+                <td className="px-3 py-3">{indicateurs.panier_moyen == null ? "—" : formaterFCFA(indicateurs.panier_moyen)}</td>
+                <td className="px-3 py-3">{marge}</td>
+              </tr>;
+            })}</tbody>
+          </table>
+        </div>
+      </Card>
       <div className="mt-5 mb-5 space-y-2 text-sm leading-6 text-ink-muted">
         <p><TexteLocalise phrase="Le bénéfice brut déduit le coût d’achat des produits vendus. Il ne déduit pas les autres charges ou taxes."/></p>
         {(donnees.ventes_sans_cout_jour || donnees.ventes_sans_cout_semaine || donnees.ventes_sans_cout_mois) > 0 && <p role="status"><TexteLocalise phrase="Certaines ventes n’ont pas de coût d’achat enregistré. Le bénéfice reste masqué pour éviter un chiffre incomplet."/> <Link className="font-semibold text-brand underline" to="/produits"><TexteLocalise phrase="Renseigner les coûts des produits"/></Link></p>}

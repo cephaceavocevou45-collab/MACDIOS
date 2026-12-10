@@ -869,6 +869,7 @@ def dashboard(request):
         periode = ventes.filter(date__gte=debut)
         return periode.aggregate(
             nombre_total=Count("id"),
+            quantite_totale=Coalesce(Sum("quantite"), 0),
             nombre_avec_cout=Count("id", filter=Q(prix_achat_unitaire__isnull=False)),
             revenus=Coalesce(Sum("total"), 0, output_field=champ_montant),
             cout=Coalesce(
@@ -885,6 +886,23 @@ def dashboard(request):
     cout_jour = indicateurs_cout(debut_jour)
     cout_semaine = indicateurs_cout(debut_semaine)
     cout_mois = indicateurs_cout(debut_mois)
+
+    def indicateurs_periode(indicateurs):
+        revenus = indicateurs["revenus"]
+        nombre = indicateurs["nombre_total"]
+        tous_les_couts_connus = nombre > 0 and nombre == indicateurs["nombre_avec_cout"]
+        benefice = revenus - indicateurs["cout"] if tous_les_couts_connus else None
+        return {
+            "nombre_ventes": nombre,
+            "quantite_vendue": indicateurs["quantite_totale"],
+            "panier_moyen": revenus / nombre if nombre else None,
+            "taux_marge_brute": (benefice * Decimal("100") / revenus).quantize(Decimal("0.01"))
+            if benefice is not None and revenus else None,
+        }
+
+    indicateurs_jour = indicateurs_periode(cout_jour)
+    indicateurs_semaine = indicateurs_periode(cout_semaine)
+    indicateurs_mois = indicateurs_periode(cout_mois)
 
     ventes_journalieres = ventes.filter(date__gte=debut_semaine).annotate(
         jour_local=TruncDate("date", tzinfo=timezone.get_current_timezone()),
@@ -919,6 +937,9 @@ def dashboard(request):
         "ventes_sans_cout_jour": cout_jour["nombre_total"] - cout_jour["nombre_avec_cout"],
         "ventes_sans_cout_semaine": cout_semaine["nombre_total"] - cout_semaine["nombre_avec_cout"],
         "ventes_sans_cout_mois": cout_mois["nombre_total"] - cout_mois["nombre_avec_cout"],
+        "indicateurs_jour": indicateurs_jour,
+        "indicateurs_semaine": indicateurs_semaine,
+        "indicateurs_mois": indicateurs_mois,
         "ventes_semaine_jour": ventes_semaine_jour,
         # Le dashboard conserve une réponse bornée ; la page Produits permet
         # de consulter toutes les ruptures avec pagination serveur.

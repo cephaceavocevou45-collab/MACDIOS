@@ -843,6 +843,30 @@ const TRADUCTIONS_MARGE = {
 };
 for (const langue of ["en", "es", "pt", "ar"]) Object.assign(TEXTES[langue], TRADUCTIONS_MARGE[langue]);
 
+const TRADUCTIONS_STATISTIQUES_TABLEAU = {
+  en: {
+    "Statistiques calculées": "Calculated statistics", "Indicateurs calculés automatiquement à partir des ventes enregistrées.": "Indicators calculated automatically from recorded sales.",
+    "Jour": "Today", "Semaine": "This week", "Mois": "This month", "Ventes": "Sales", "Articles vendus": "Items sold",
+    "Panier moyen": "Average sale", "Taux de marge brute": "Gross margin rate", "Coût incomplet": "Incomplete cost data",
+  },
+  es: {
+    "Statistiques calculées": "Estadísticas calculadas", "Indicateurs calculés automatiquement à partir des ventes enregistrées.": "Indicadores calculados automáticamente a partir de las ventas registradas.",
+    "Jour": "Hoy", "Semaine": "Esta semana", "Mois": "Este mes", "Ventes": "Ventas", "Articles vendus": "Artículos vendidos",
+    "Panier moyen": "Venta media", "Taux de marge brute": "Tasa de margen bruto", "Coût incomplet": "Costes incompletos",
+  },
+  pt: {
+    "Statistiques calculées": "Estatísticas calculadas", "Indicateurs calculés automatiquement à partir des ventes enregistrées.": "Indicadores calculados automaticamente a partir das vendas registadas.",
+    "Jour": "Hoje", "Semaine": "Esta semana", "Mois": "Este mês", "Ventes": "Vendas", "Articles vendus": "Artigos vendidos",
+    "Panier moyen": "Venda média", "Taux de marge brute": "Taxa de margem bruta", "Coût incomplet": "Custos incompletos",
+  },
+  ar: {
+    "Statistiques calculées": "الإحصاءات المحسوبة", "Indicateurs calculés automatiquement à partir des ventes enregistrées.": "مؤشرات محسوبة تلقائيًا من المبيعات المسجلة.",
+    "Jour": "اليوم", "Semaine": "هذا الأسبوع", "Mois": "هذا الشهر", "Ventes": "المبيعات", "Articles vendus": "المنتجات المباعة",
+    "Panier moyen": "متوسط قيمة البيع", "Taux de marge brute": "نسبة هامش الربح الإجمالي", "Coût incomplet": "بيانات التكلفة غير مكتملة",
+  },
+};
+for (const langue of ["en", "es", "pt", "ar"]) Object.assign(TEXTES[langue], TRADUCTIONS_STATISTIQUES_TABLEAU[langue]);
+
 const TRADUCTIONS_STOCK = {
   en: {
     "Achats et stock": "Purchasing and stock", Fournisseurs: "Suppliers", Réceptions: "Goods receipts",
