@@ -21,7 +21,7 @@ self.addEventListener("fetch", (event) => {
 
   if (requete.mode === "navigate") {
     event.respondWith(fetch(requete).catch(async () => (
-      await caches.match("/offline.html") || Response.error()
+      await caches.match("/") || await caches.match("/offline.html") || Response.error()
     )));
     return;
   }

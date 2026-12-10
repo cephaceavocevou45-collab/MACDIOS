@@ -25,10 +25,18 @@ export function AuthProvider({ children }) {
           setCommercant(null);
           localStorage.removeItem("commercant");
         }
-      } catch {
+      } catch (erreur) {
         if (actif) {
-          setCommercant(null);
-          localStorage.removeItem("commercant");
+          // Une session déjà ouverte peut rester en lecture et saisir des ventes
+          // en attente si le navigateur n'a plus accès au réseau.
+          if (!erreur?.response) {
+            const sessionLocale = lireCommercantEnregistre();
+            setCommercant(sessionLocale);
+            setConnecte(Boolean(sessionLocale));
+          } else {
+            setCommercant(null);
+            localStorage.removeItem("commercant");
+          }
         }
       } finally { if (actif) setInitialisation(false); }
     };
@@ -72,6 +80,11 @@ export function AuthProvider({ children }) {
     [connecte, initialisation, commercant, connexion, inscription, deconnexion],
   );
   return <AuthContext.Provider value={valeur}>{children}</AuthContext.Provider>;
+}
+
+function lireCommercantEnregistre() {
+  try { return JSON.parse(localStorage.getItem("commercant") || "null"); }
+  catch { return null; }
 }
 
 export function useAuth() { return useContext(AuthContext); }

@@ -7,6 +7,7 @@ import AlerteAbonnement from "./AlerteAbonnement";
 import FooterApplication from "./FooterApplication";
 import AvatarProfil from "./AvatarProfil";
 import { SelecteurLangue, traduire, useLangue, TexteLocalise } from "../contexte/LangueContext";
+import EtatHorsLigne from "./EtatHorsLigne";
 
 const liens = [
   { to: "/tableau-de-bord", label: "Vue d'ensemble", icon: "home", end: true },
@@ -53,6 +54,7 @@ export default function MiseEnPage() {
         <header className="workspace-topbar"><div><strong>{nomBoutiqueAffiche(commercant?.nom_boutique) || "Ma boutique"}</strong><span className="ml-2 text-sm text-ink-muted">· {traduire("Votre espace de gestion", langue)}</span></div><div className="flex items-center gap-3"><SelecteurLangue compact/><AvatarProfil/><button className="btn-ghost" onClick={deconnexion}><Icon name="logout" size={17}/>{traduire("Quitter", langue)}</button></div></header>
         <header className="workspace-mobile-header"><a className="brand-lockup" href="/tableau-de-bord"><span className="brand-mark">{branding.logoMark}</span>{branding.appName}</a><div className="flex items-center gap-2"><SelecteurLangue compact/><Link to="/parametres" className="icon-button" aria-label={traduire("Paramètres")} title={traduire("Paramètres")}><Icon name="settings"/></Link><AvatarProfil compact/><Link to="/activite" className="icon-button" aria-label={traduire("Historique d'activité")} title={traduire("Historique d'activité")}><Icon name="clock"/></Link><button className="icon-button" aria-label={traduire("Déconnexion")} onClick={deconnexion}><Icon name="logout"/></button></div></header>
         <AlerteAbonnement/>
+        <EtatHorsLigne/>
         <main className="workspace-content"><Outlet/></main>
         <FooterApplication compact/>
       </div>
