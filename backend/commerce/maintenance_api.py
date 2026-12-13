@@ -12,6 +12,7 @@ from rest_framework.decorators import api_view, authentication_classes, permissi
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.throttling import ScopedRateThrottle
 
 from .admin_serializers import ModeMaintenanceSerializer
 from .audit import enregistrer_evenement
@@ -93,6 +94,8 @@ class MaintenanceDeploiement(APIView):
 
     authentication_classes = []
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "maintenance_deploiement"
 
     @extend_schema(
         tags=["Admin"],
