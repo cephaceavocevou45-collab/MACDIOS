@@ -22,7 +22,7 @@ class DocumentationRoutesSecurityTests(SimpleTestCase):
         factory = APIRequestFactory()
         request = factory.post(
             "/api/webhooks/fedapay/",
-            data=b"\\xff",
+            data=b"\xff",
             content_type="application/json",
             HTTP_X_FEDAPAY_SIGNATURE="t=1760000000,s=invalid",
         )
