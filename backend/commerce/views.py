@@ -1180,7 +1180,10 @@ def webhook_fedapay(request):
         signature = parties["s"]
     except (KeyError, ValueError):
         return Response({"detail": "Signature de webhook invalide."}, status=status.HTTP_400_BAD_REQUEST)
-    corps_brut = request.body.decode("utf-8", errors="strict")
+    try:
+        corps_brut = request.body.decode("utf-8", errors="strict")
+    except UnicodeDecodeError:
+        return Response({"detail": "Événement invalide."}, status=status.HTTP_400_BAD_REQUEST)
     attendu = hmac.new(secret.encode(), f"{horodatage}.{corps_brut}".encode(), hashlib.sha256).hexdigest() if secret else ""
     if not secret or abs(int(unix_time.time()) - horodatage) > 300 or not hmac.compare_digest(signature, attendu):
         return Response({"detail": "Signature de webhook invalide."}, status=status.HTTP_400_BAD_REQUEST)
