@@ -281,7 +281,7 @@ REST_FRAMEWORK = {
         "connexion": "5/minute", "admin_connexion": "3/minute", "inscription": "3/hour", "refresh": "30/minute",
         "mot_de_passe_oublie": "3/hour", "reinitialisation_mot_de_passe": "5/hour",
         "verification_document": "10/minute", "vente": "60/minute", "dette": "30/minute",
-        "paiement": "30/minute",
+        "paiement": "30/minute", "maintenance_deploiement": "5/minute",
     },
     "NUM_PROXIES": 1 if EST_PRODUCTION else None,
 }
