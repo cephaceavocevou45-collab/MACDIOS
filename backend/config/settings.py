@@ -90,9 +90,18 @@ TEMPLATES = [{
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
+DATABASE_URL = config("DATABASE_URL", default="").strip()
+if EST_PRODUCTION:
+    if not DATABASE_URL:
+        raise ImproperlyConfigured("DATABASE_URL doit être explicitement définie en production.")
+    if not DATABASE_URL.startswith(("postgres://", "postgresql://")):
+        raise ImproperlyConfigured("DATABASE_URL doit désigner PostgreSQL en production.")
+elif not DATABASE_URL:
+    DATABASE_URL = "postgresql://postgres:postgres@localhost:5432/gestion_commerce"
+
 DATABASES = {
     "default": dj_database_url.parse(
-        config("DATABASE_URL", default="postgresql://postgres:postgres@localhost:5432/gestion_commerce"),
+        DATABASE_URL,
         conn_max_age=60,
         ssl_require=not DEBUG,
     )
@@ -281,7 +290,7 @@ REST_FRAMEWORK = {
         "connexion": "5/minute", "admin_connexion": "3/minute", "inscription": "3/hour", "refresh": "30/minute",
         "mot_de_passe_oublie": "3/hour", "reinitialisation_mot_de_passe": "5/hour",
         "verification_document": "10/minute", "vente": "60/minute", "dette": "30/minute",
-        "paiement": "30/minute",
+        "paiement": "30/minute", "maintenance_deploiement": "5/minute",
     },
     "NUM_PROXIES": 1 if EST_PRODUCTION else None,
 }

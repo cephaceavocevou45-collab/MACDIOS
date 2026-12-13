@@ -22,7 +22,7 @@ class QualiteProjetTests(TestCase):
             "RAILWAY_ENVIRONMENT": "",
             "ALLOWED_HOSTS": "api.example.test",
             "CORS_ALLOWED_ORIGINS": "https://app.example.test",
-            "DATABASE_URL": "sqlite:///:memory:",
+            "DATABASE_URL": "postgresql://ci-user:ci-password@localhost:5432/ci_test_db",
             "REDIS_URL": "",
             "BACKUP_ENCRYPTION_KEY": "",
             "BACKUP_S3_BUCKET": "",
